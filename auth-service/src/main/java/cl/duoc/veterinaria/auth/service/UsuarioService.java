@@ -44,7 +44,7 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public List<Usuario> listar() {
-        return repository.findAll();
+        return repository.findByActivoTrue();
     }
 
     @Transactional(readOnly = true)
