@@ -22,7 +22,7 @@ public class OpenApiConfig {
                         .title("Veterinaria San Marcos - auth-service")
                         .version("1.0.0")
                         .description("""
-                                Microservicio de usuarios, autenticación con JWT y roles (CLIENTE, RECEPCIONISTA, ADMIN).
+                                Microservicio de usuarios, autenticación con JWT y roles (CLIENTE, RECEPCIONISTA, ADMIN, ENCARGADO, VENDEDOR).
                                 El token que entrega este servicio también sirve en clinica-service (puerto 8082).
                                 Para probar rutas protegidas: haz POST /api/auth/login, copia el campo `token` \
                                 y pégalo en el botón **Authorize** (sin escribir la palabra Bearer).
