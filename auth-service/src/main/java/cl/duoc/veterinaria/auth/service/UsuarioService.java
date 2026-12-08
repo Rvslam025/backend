@@ -15,6 +15,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.List;
 
 @Service
@@ -119,4 +121,14 @@ public class UsuarioService {
             throw new EmailYaRegistradoException();
         }
     }
+
+    @Transactional(readOnly = true)
+    public Map <Rol, Long> resumen(){
+        Map<Rol, Long> conteo = new EnumMap<>(Rol.class);
+        for (Rol rol : Rol.values()) {
+            conteo.put(rol,repository.countByActivoTrueRol(rol));
+        }
+        return conteo;
+    }
+
 }

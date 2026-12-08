@@ -1,0 +1,37 @@
+[1mdiff --git a/.env.example b/.env.example[m
+[1mindex 4dd2fcc..37b8bca 100644[m
+[1m--- a/.env.example[m
+[1m+++ b/.env.example[m
+[36m@@ -1,25 +1,23 @@[m
+[31m-# Copia este archivo como .env y completa los valores. El .env NUNCA se sube a GitHub.[m
+[31m-[m
+ # Base de datos: RDS PostgreSQL (veterinaria-db)[m
+[31m-DB_HOST=veterinaria-db.cskwlxagaj2k.us-east-1.rds.amazonaws.com[m
+[32m+[m[32mDB_HOST=veterinaria-db.cmw3bk1e9lo0.us-east-1.rds.amazonaws.com[m
+ DB_PORT=5432[m
+ DB_NAME=veterinaria[m
+ # El usuario maestro que pusiste al crear la RDS[m
+ DB_USER=postgres[m
+[31m-DB_PASSWORD=[m
+[32m+[m[32mDB_PASSWORD= Duoc.123456789[m
+ # require = conexión cifrada (RDS). Para el postgres local de docker-compose usa disable.[m
+ DB_SSLMODE=require[m
+ [m
+ # JWT: el MISMO secreto en los dos servicios, de al menos 32 caracteres.[m
+ # Puedes generar uno con: openssl rand -base64 48[m
+[31m-JWT_SECRET=bqKG9DpKs/kXIbChYTQzW9EM76yO3VqL6Vu+KXEipkQGanb7or0sgzitQRwWY7GRyVQ+BmWf1nHy60ZE3+Pukg==[m
+[32m+[m[32mJWT_SECRET=vCpjvcaGWvoqxY3sJpVlG8Hah1B46U40MoLIw1JPJFzgIaiGdIbAPpJWnIkWN+C8[m
+ JWT_ISSUER=veterinaria-san-marcos[m
+ JWT_AUDIENCE=veterinaria-frontend[m
+ JWT_EXP_MIN=60[m
+ [m
+ # Primer administrador: se crea al arrancar auth-service si no existe[m
+[31m-ADMIN_EMAIL=admin@veterinaria.cl[m
+[31m-ADMIN_PASSWORD=[m
+[32m+[m[32mADMIN_EMAIL=admin@kaiju.cl[m
+[32m+[m[32mADMIN_PASSWORD= kaiju1234[m
+ [m
+ # Orígenes del frontend que pueden leer las respuestas (separados por coma)[m
+[31m-CORS_ORIGINS=http://localhost:5173[m
+[32m+[m[32mCORS_ORIGINS=http://localhost:5173[m
+\ No newline at end of file[m

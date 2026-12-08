@@ -15,8 +15,13 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
+import cl.duoc.veterinaria.auth.model.Rol;
+import java.util.Map;
+import java.util.Map;
 import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController
 @RequestMapping("/api/usuarios")
@@ -97,4 +102,13 @@ public class UsuarioController {
     public void desactivar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado yo) {
         usuarioService.desactivar(id, yo);
     }
+
+    @GetMapping("/resumen")
+    @Operation (summary = "Resumen de usuarios activos por rol ")
+    
+    public Map<Rol,Long>resumen(){
+        return usuarioService.resumen();
+    }
+    
+
 }
