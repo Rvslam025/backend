@@ -22,7 +22,7 @@ public class OpenApiConfig {
                         .title("Veterinaria San Marcos - clinica-service")
                         .version("1.0.0")
                         .description("""
-                                Servicios y citas de la veterinaria.
+                                Servicios, categorías, citas, mascotas, ficha clínica, vacunas y reportes de la veterinaria.
                                 Para las rutas con candado primero hay que iniciar sesión en auth-service (puerto 8081) \
                                 y pegar el token en Authorize."""))
                 .addSecurityItem(new SecurityRequirement().addList(ESQUEMA_JWT))

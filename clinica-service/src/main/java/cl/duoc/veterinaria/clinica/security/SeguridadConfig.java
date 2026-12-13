@@ -35,11 +35,16 @@ public class SeguridadConfig {
                         .requestMatchers(HttpMethod.GET, "/api/categorias", "/api/categorias/**").permitAll()
                         .requestMatchers("/api/categorias", "/api/categorias/**").hasRole("ADMIN")
                         
-                        .requestMatchers(HttpMethod.GET, "/api/citas").hasAnyRole("ADMIN", "RECEPCIONISTA")
+                        .requestMatchers(HttpMethod.GET, "/api/citas", "/api/citas/criticos").hasAnyRole("ADMIN", "RECEPCIONISTA")
                         .requestMatchers(HttpMethod.PUT, "/api/citas/*").hasAnyRole("ADMIN", "RECEPCIONISTA")
                         .requestMatchers("/api/citas/*/confirmar", "/api/citas/*/rechazar", "/api/citas/*/reprogramar")
                         .hasAnyRole("ADMIN", "RECEPCIONISTA")
-                        
+
+                        .requestMatchers(HttpMethod.GET, "/api/mascotas", "/api/mascotas/duenos").hasAnyRole("ADMIN", "RECEPCIONISTA")
+                        .requestMatchers(HttpMethod.POST, "/api/mascotas/*/atenciones").hasAnyRole("ADMIN", "RECEPCIONISTA")
+
+                        .requestMatchers("/api/reportes", "/api/reportes/**").hasRole("ADMIN")
+
                         .anyRequest().authenticated())
                 .exceptionHandling(manejo -> manejo
                         .authenticationEntryPoint((solicitud, respuesta, excepcion) -> RespuestaErrorJson.escribir(respuesta, 401,
