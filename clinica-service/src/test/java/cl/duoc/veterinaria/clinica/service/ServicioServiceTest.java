@@ -1,8 +1,11 @@
 package cl.duoc.veterinaria.clinica.service;
 
-import cl.duoc.veterinaria.clinica.dto.ServicioRequest;
+import cl.duoc.veterinaria.clinica.dto.ServicioSolicitud;
 import cl.duoc.veterinaria.clinica.exception.ConflictoException;
+import cl.duoc.veterinaria.clinica.exception.DatosInvalidosException;
+import cl.duoc.veterinaria.clinica.model.Categoria;
 import cl.duoc.veterinaria.clinica.model.Servicio;
+import cl.duoc.veterinaria.clinica.repository.CategoriaRepository;
 import cl.duoc.veterinaria.clinica.repository.CitaRepository;
 import cl.duoc.veterinaria.clinica.repository.ServicioRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,7 +16,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -24,20 +29,30 @@ class ServicioServiceTest {
     private ServicioRepository servicios;
     @Mock
     private CitaRepository citas;
+    @Mock
+    private CategoriaRepository categorias;
 
-    private ServicioService service;
+    private ServicioService servicioService;
 
     @BeforeEach
     void crearServicio() {
-        service = new ServicioService(servicios, citas);
+        servicioService = new ServicioService(servicios, citas, categorias);
+    }
+
+    private Categoria categoria(int id, String nombre, boolean activa) {
+        Categoria c = new Categoria();
+        c.setId(id);
+        c.setNombre(nombre);
+        c.setActiva(activa);
+        return c;
     }
 
     @Test
     void codigoRepetidoDa409() {
         when(servicios.existsById("SV001")).thenReturn(true);
-        var req = new ServicioRequest("sv001", "Consultas", "Otra consulta", "Perro", "30 min", 15000, "");
+        var solicitud = new ServicioSolicitud("sv001", 1, "Otra consulta", "Perro", "30 min", 15000, "", false);
 
-        assertThrows(ConflictoException.class, () -> service.crear(req));
+        assertThrows(ConflictoException.class, () -> servicioService.crear(solicitud));
         verify(servicios, never()).save(any());
     }
 
@@ -49,7 +64,31 @@ class ServicioServiceTest {
         when(servicios.findById("SV001")).thenReturn(Optional.of(consulta));
         when(citas.existsByServicioCodigo("SV001")).thenReturn(true);
 
-        assertThrows(ConflictoException.class, () -> service.eliminar("SV001"));
+        assertThrows(ConflictoException.class, () -> servicioService.eliminar("SV001"));
         verify(servicios, never()).delete(any());
+    }
+
+    @Test
+    void creaElServicioConLaCategoriaDeLaBase() {
+        when(servicios.existsById("SV007")).thenReturn(false);
+        when(categorias.findById(1)).thenReturn(Optional.of(categoria(1, "Consultas", true)));
+        when(servicios.save(any())).thenAnswer(invocacion -> invocacion.getArgument(0));
+        var solicitud = new ServicioSolicitud("sv007", 1, "Control geriátrico", "Perro", "30 min", 16000, null, true);
+
+        Servicio creado = servicioService.crear(solicitud);
+
+        assertEquals("SV007", creado.getCodigo());
+        assertEquals("Consultas", creado.getCategoria().getNombre());
+        assertTrue(creado.isDestacado());
+    }
+
+    @Test
+    void noSeAsignaUnaCategoriaDesactivada() {
+        when(servicios.existsById("SV007")).thenReturn(false);
+        when(categorias.findById(9)).thenReturn(Optional.of(categoria(9, "Antigua", false)));
+        var solicitud = new ServicioSolicitud("SV007", 9, "Servicio", "Perro", "30 min", 10000, "", false);
+
+        assertThrows(DatosInvalidosException.class, () -> servicioService.crear(solicitud));
+        verify(servicios, never()).save(any());
     }
 }

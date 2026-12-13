@@ -46,30 +46,40 @@ auth-service (8081)
 
 | Método | Ruta | Quién puede |
 |---|---|---|
-| POST | /api/auth/register | Cualquiera |
+| POST | /api/auth/registro | Cualquiera |
 | POST | /api/auth/login | Cualquiera |
-| GET | /api/auth/me | Con sesión |
+| GET | /api/auth/perfil | Con sesión |
+| PUT | /api/auth/perfil | Con sesión (solo nombre, teléfono y dirección) |
+| POST | /api/auth/renovar | Con sesión (entrega un token nuevo; no renueva cuentas desactivadas) |
 | GET | /api/usuarios | ADMIN |
 | POST | /api/usuarios | ADMIN |
 | GET | /api/usuarios/{id} | El mismo usuario o ADMIN |
 | PUT | /api/usuarios/{id} | El mismo usuario o ADMIN |
 | DELETE | /api/usuarios/{id} | ADMIN (desactiva la cuenta) |
+| GET | /api/usuarios/resumen | ADMIN (cuentas activas por rol) |
+
+La ruta `/api/auth/login` se mantiene con ese nombre porque también la usa la app móvil Kaiju.
 
 clinica-service (8082)
 
 | Método | Ruta | Quién puede |
 |---|---|---|
-| GET | /api/servicios | Cualquiera |
+| GET | /api/servicios?categoria=&destacados= | Cualquiera |
 | GET | /api/servicios/{codigo} | Cualquiera |
 | POST, PUT, DELETE | /api/servicios | ADMIN |
+| GET | /api/categorias?todas= | Cualquiera |
+| GET | /api/categorias/{id} | Cualquiera |
+| POST, PUT, DELETE | /api/categorias | ADMIN (no se elimina una categoría con servicios: 409) |
 | POST | /api/citas | Con sesión |
 | GET | /api/citas/mias | Con sesión |
 | GET | /api/citas | ADMIN y RECEPCIONISTA |
 | GET | /api/citas/{id} | El dueño, ADMIN y RECEPCIONISTA |
 | PATCH | /api/citas/{id}/confirmar, /rechazar, /reprogramar | ADMIN y RECEPCIONISTA |
 | PATCH | /api/citas/{id}/cancelar | Solo el dueño |
+| PUT | /api/citas/{id} | ADMIN y RECEPCIONISTA (cambia fecha y hora) |
+| DELETE | /api/citas/{id} | Solo el dueño (cancela la cita) |
 
-En Swagger se pueden probar todos. Primero hay que hacer login en auth-service, copiar el token y pegarlo en el botón Authorize.
+En Swagger se pueden probar todos. Primero hay que iniciar sesión en auth-service, copiar el token y pegarlo en el botón Authorize.
 
 
 ## Reglas que maneja el backend

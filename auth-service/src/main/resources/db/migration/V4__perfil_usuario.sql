@@ -1,0 +1,2 @@
+ALTER TABLE usuarios ADD COLUMN telefono  VARCHAR(20);
+ALTER TABLE usuarios ADD COLUMN direccion VARCHAR(150);

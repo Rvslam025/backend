@@ -1,6 +1,6 @@
 package cl.duoc.veterinaria.clinica.service;
 
-import cl.duoc.veterinaria.clinica.dto.CitaRequest;
+import cl.duoc.veterinaria.clinica.dto.CitaSolicitud;
 import cl.duoc.veterinaria.clinica.exception.AccesoDenegadoException;
 import cl.duoc.veterinaria.clinica.exception.ConflictoException;
 import cl.duoc.veterinaria.clinica.exception.DatosInvalidosException;
@@ -37,14 +37,14 @@ class CitaServiceTest {
     @Mock
     private ServicioRepository servicios;
 
-    private CitaService service;
+    private CitaService citaService;
 
     private final UsuarioAutenticado ana = new UsuarioAutenticado(1L, "Ana", "CLIENTE");
     private final UsuarioAutenticado recepcion = new UsuarioAutenticado(5L, "Rosa", "RECEPCIONISTA");
 
     @BeforeEach
     void crearServicio() {
-        service = new CitaService(citas, servicios, RELOJ);
+        citaService = new CitaService(citas, servicios, RELOJ);
     }
 
     private Servicio servicio(String codigo, String nombre, int precio) {
@@ -67,9 +67,9 @@ class CitaServiceTest {
     void creaLaCitaPendienteConDuenoYPrecioPuestosPorElServidor() {
         when(servicios.findById("SV001")).thenReturn(Optional.of(servicio("SV001", "Consulta general", 15000)));
         when(citas.existsByFechaAndHoraAndEstadoIn(eq(MANANA), eq(LocalTime.of(10, 0)), any())).thenReturn(false);
-        when(citas.saveAndFlush(any(Cita.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(citas.saveAndFlush(any(Cita.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
 
-        Cita cita = service.crear(new CitaRequest("Luna", "sv001", MANANA, LocalTime.of(10, 0)), ana);
+        Cita cita = citaService.crear(new CitaSolicitud("Luna", "sv001", MANANA, LocalTime.of(10, 0)), ana);
 
         assertEquals(EstadoCita.PENDIENTE, cita.getEstado());
         assertEquals(15000, cita.getPrecio());
@@ -80,9 +80,9 @@ class CitaServiceTest {
     void urgenciaFueraDeHorarioSumaElRecargo() {
         when(servicios.findById("SV002")).thenReturn(Optional.of(servicio("SV002", "Consulta urgencia", 25000)));
         when(citas.existsByFechaAndHoraAndEstadoIn(any(), any(), any())).thenReturn(false);
-        when(citas.saveAndFlush(any(Cita.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(citas.saveAndFlush(any(Cita.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
 
-        Cita cita = service.crear(new CitaRequest("Rayo", "SV002", MANANA, LocalTime.of(20, 0)), ana);
+        Cita cita = citaService.crear(new CitaSolicitud("Rayo", "SV002", MANANA, LocalTime.of(20, 0)), ana);
 
         assertEquals(35000, cita.getPrecio());
     }
@@ -93,7 +93,7 @@ class CitaServiceTest {
         when(citas.existsByFechaAndHoraAndEstadoIn(any(), any(), any())).thenReturn(true);
 
         assertThrows(ConflictoException.class,
-                () -> service.crear(new CitaRequest("Luna", "SV001", MANANA, LocalTime.of(10, 0)), ana));
+                () -> citaService.crear(new CitaSolicitud("Luna", "SV001", MANANA, LocalTime.of(10, 0)), ana));
         verify(citas, never()).saveAndFlush(any());
     }
 
@@ -102,7 +102,7 @@ class CitaServiceTest {
         when(servicios.findById("SV001")).thenReturn(Optional.of(servicio("SV001", "Consulta general", 15000)));
 
         assertThrows(DatosInvalidosException.class,
-                () -> service.crear(new CitaRequest("Luna", "SV001", MANANA, LocalTime.of(20, 0)), ana));
+                () -> citaService.crear(new CitaSolicitud("Luna", "SV001", MANANA, LocalTime.of(20, 0)), ana));
     }
 
     @Test
@@ -111,27 +111,27 @@ class CitaServiceTest {
         LocalDate ayer = LocalDate.of(2026, 11, 1);
 
         assertThrows(DatosInvalidosException.class,
-                () -> service.crear(new CitaRequest("Luna", "SV001", ayer, LocalTime.of(10, 0)), ana));
+                () -> citaService.crear(new CitaSolicitud("Luna", "SV001", ayer, LocalTime.of(10, 0)), ana));
     }
 
     @Test
     void clienteNoPuedeVerLaCitaDeOtroCambiandoElId() {
         when(citas.findById(10L)).thenReturn(Optional.of(citaDe(2L, EstadoCita.PENDIENTE)));
 
-        assertThrows(AccesoDenegadoException.class, () -> service.ver(10L, ana));
+        assertThrows(AccesoDenegadoException.class, () -> citaService.ver(10L, ana));
     }
 
     @Test
     void recepcionPuedeVerCualquierCita() {
         when(citas.findById(10L)).thenReturn(Optional.of(citaDe(2L, EstadoCita.PENDIENTE)));
 
-        assertEquals(10L, service.ver(10L, recepcion).getId());
+        assertEquals(10L, citaService.ver(10L, recepcion).getId());
     }
 
     @Test
     void noSePuedeConfirmarUnaCitaCancelada() {
         when(citas.findById(10L)).thenReturn(Optional.of(citaDe(1L, EstadoCita.CANCELADA)));
 
-        assertThrows(ConflictoException.class, () -> service.confirmar(10L));
+        assertThrows(ConflictoException.class, () -> citaService.confirmar(10L));
     }
 }

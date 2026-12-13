@@ -7,5 +7,7 @@ import java.util.List;
 
 public interface ServicioRepository extends JpaRepository<Servicio, String> {
     List<Servicio> findAllByOrderByCodigo();
-    List<Servicio> findByCategoriaOrderByCodigo(String categoria);
+    List<Servicio> findByCategoriaNombreOrderByCodigo(String categoria);
+    List<Servicio> findByDestacadoTrueOrderByCodigo();
+    long countByCategoriaId(Integer categoriaId);
 }

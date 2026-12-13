@@ -1,9 +1,9 @@
 package cl.duoc.veterinaria.auth.service;
 
-import cl.duoc.veterinaria.auth.dto.UsuarioUpdateRequest;
+import cl.duoc.veterinaria.auth.dto.UsuarioEdicionSolicitud;
 import cl.duoc.veterinaria.auth.exception.AccesoDenegadoException;
 import cl.duoc.veterinaria.auth.exception.ConflictoException;
-import cl.duoc.veterinaria.auth.exception.EmailYaRegistradoException;
+import cl.duoc.veterinaria.auth.exception.CorreoYaRegistradoException;
 import cl.duoc.veterinaria.auth.model.Rol;
 import cl.duoc.veterinaria.auth.repository.UsuarioRepository;
 import cl.duoc.veterinaria.auth.security.UsuarioAutenticado;
@@ -22,44 +22,44 @@ import static org.mockito.Mockito.*;
 class UsuarioServiceTest {
 
     @Mock
-    private UsuarioRepository repository;
+    private UsuarioRepository repositorio;
 
-    private UsuarioService service;
+    private UsuarioService usuarioService;
 
     private final UsuarioAutenticado cliente = new UsuarioAutenticado(1L, "Ana", "CLIENTE");
     private final UsuarioAutenticado admin = new UsuarioAutenticado(9L, "Administrador", "ADMIN");
 
     @BeforeEach
     void crearServicio() {
-        service = new UsuarioService(repository, new BCryptPasswordEncoder(4));
+        usuarioService = new UsuarioService(repositorio, new BCryptPasswordEncoder(4));
     }
 
     @Test
     void registroConCorreoRepetidoDa409() {
-        when(repository.existsByEmail("ana@correo.cl")).thenReturn(true);
+        when(repositorio.existsByEmail("ana@correo.cl")).thenReturn(true);
 
-        assertThrows(EmailYaRegistradoException.class,
-                () -> service.crear("Ana", "ANA@correo.cl", "clave-segura", Rol.CLIENTE));
-        verify(repository, never()).saveAndFlush(any());
+        assertThrows(CorreoYaRegistradoException.class,
+                () -> usuarioService.crear("Ana", "ANA@correo.cl", "clave-segura", Rol.CLIENTE));
+        verify(repositorio, never()).saveAndFlush(any());
     }
 
     @Test
     void clienteNoPuedeVerLaCuentaDeOtroCambiandoElId() {
-        assertThrows(AccesoDenegadoException.class, () -> service.ver(2L, cliente));
-        verifyNoInteractions(repository);
+        assertThrows(AccesoDenegadoException.class, () -> usuarioService.ver(2L, cliente));
+        verifyNoInteractions(repositorio);
     }
 
     @Test
     void clienteNoPuedeDarseElRolAdmin() {
-        var req = new UsuarioUpdateRequest("Ana", "ana@correo.cl", null, Rol.ADMIN, null);
+        var solicitud = new UsuarioEdicionSolicitud("Ana", "ana@correo.cl", null, Rol.ADMIN, null);
 
-        assertThrows(AccesoDenegadoException.class, () -> service.actualizar(1L, req, cliente));
+        assertThrows(AccesoDenegadoException.class, () -> usuarioService.actualizar(1L, solicitud, cliente));
     }
 
     @Test
     void adminNoPuedeQuitarseSuPropioRol() {
-        var req = new UsuarioUpdateRequest("Administrador", "admin@correo.cl", null, Rol.CLIENTE, null);
+        var solicitud = new UsuarioEdicionSolicitud("Administrador", "admin@correo.cl", null, Rol.CLIENTE, null);
 
-        assertThrows(ConflictoException.class, () -> service.actualizar(9L, req, admin));
+        assertThrows(ConflictoException.class, () -> usuarioService.actualizar(9L, solicitud, admin));
     }
 }

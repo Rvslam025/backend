@@ -1,8 +1,8 @@
 package cl.duoc.veterinaria.clinica.controller;
 
-import cl.duoc.veterinaria.clinica.dto.CitaRequest;
-import cl.duoc.veterinaria.clinica.dto.CitaResponse;
-import cl.duoc.veterinaria.clinica.dto.ReprogramarRequest;
+import cl.duoc.veterinaria.clinica.dto.CitaSolicitud;
+import cl.duoc.veterinaria.clinica.dto.CitaRespuesta;
+import cl.duoc.veterinaria.clinica.dto.ReprogramarSolicitud;
 import cl.duoc.veterinaria.clinica.security.UsuarioAutenticado;
 import cl.duoc.veterinaria.clinica.service.CitaService;
 import jakarta.validation.Valid;
@@ -25,49 +25,59 @@ public class CitaController {
     
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CitaResponse crear(@Valid @RequestBody CitaRequest req, @AuthenticationPrincipal UsuarioAutenticado yo) {
-        return CitaResponse.from(citaService.crear(req, yo));
+    public CitaRespuesta crear(@Valid @RequestBody CitaSolicitud solicitud, @AuthenticationPrincipal UsuarioAutenticado yo) {
+        return CitaRespuesta.desde(citaService.crear(solicitud, yo));
     }
 
     
     @GetMapping("/mias")
-    public List<CitaResponse> mias(@AuthenticationPrincipal UsuarioAutenticado yo) {
-        return citaService.listarMias(yo).stream().map(CitaResponse::from).toList();
+    public List<CitaRespuesta> mias(@AuthenticationPrincipal UsuarioAutenticado yo) {
+        return citaService.listarMias(yo).stream().map(CitaRespuesta::desde).toList();
     }
 
     
     @GetMapping
-    public List<CitaResponse> todas(@RequestParam(required = false) String estado) {
-        return citaService.listarTodas(estado).stream().map(CitaResponse::from).toList();
+    public List<CitaRespuesta> todas(@RequestParam(required = false) String estado) {
+        return citaService.listarTodas(estado).stream().map(CitaRespuesta::desde).toList();
     }
 
    
     @GetMapping("/{id}")
-    public CitaResponse ver(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado yo) {
-        return CitaResponse.from(citaService.ver(id, yo));
+    public CitaRespuesta ver(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado yo) {
+        return CitaRespuesta.desde(citaService.ver(id, yo));
     }
 
     
     @PatchMapping("/{id}/confirmar")
-    public CitaResponse confirmar(@PathVariable Long id) {
-        return CitaResponse.from(citaService.confirmar(id));
+    public CitaRespuesta confirmar(@PathVariable Long id) {
+        return CitaRespuesta.desde(citaService.confirmar(id));
     }
 
     
     @PatchMapping("/{id}/rechazar")
-    public CitaResponse rechazar(@PathVariable Long id) {
-        return CitaResponse.from(citaService.rechazar(id));
+    public CitaRespuesta rechazar(@PathVariable Long id) {
+        return CitaRespuesta.desde(citaService.rechazar(id));
     }
 
     
     @PatchMapping("/{id}/reprogramar")
-    public CitaResponse reprogramar(@PathVariable Long id, @Valid @RequestBody ReprogramarRequest req) {
-        return CitaResponse.from(citaService.reprogramar(id, req));
+    public CitaRespuesta reprogramar(@PathVariable Long id, @Valid @RequestBody ReprogramarSolicitud solicitud) {
+        return CitaRespuesta.desde(citaService.reprogramar(id, solicitud));
     }
 
    
     @PatchMapping("/{id}/cancelar")
-    public CitaResponse cancelar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado yo) {
-        return CitaResponse.from(citaService.cancelar(id, yo));
+    public CitaRespuesta cancelar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado yo) {
+        return CitaRespuesta.desde(citaService.cancelar(id, yo));
+    }
+
+    @PutMapping("/{id}")
+    public CitaRespuesta actualizar(@PathVariable Long id, @Valid @RequestBody ReprogramarSolicitud solicitud) {
+        return CitaRespuesta.desde(citaService.reprogramar(id, solicitud));
+    }
+
+    @DeleteMapping("/{id}")
+    public CitaRespuesta eliminar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado yo) {
+        return CitaRespuesta.desde(citaService.cancelar(id, yo));
     }
 }

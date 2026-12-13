@@ -1,10 +1,11 @@
 package cl.duoc.veterinaria.auth.service;
 
-import cl.duoc.veterinaria.auth.dto.UsuarioUpdateRequest;
+import cl.duoc.veterinaria.auth.dto.PerfilSolicitud;
+import cl.duoc.veterinaria.auth.dto.UsuarioEdicionSolicitud;
 import cl.duoc.veterinaria.auth.exception.AccesoDenegadoException;
 import cl.duoc.veterinaria.auth.exception.ConflictoException;
 import cl.duoc.veterinaria.auth.exception.CredencialesInvalidasException;
-import cl.duoc.veterinaria.auth.exception.EmailYaRegistradoException;
+import cl.duoc.veterinaria.auth.exception.CorreoYaRegistradoException;
 import cl.duoc.veterinaria.auth.exception.RecursoNoEncontradoException;
 import cl.duoc.veterinaria.auth.model.Rol;
 import cl.duoc.veterinaria.auth.model.Usuario;
@@ -16,46 +17,59 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.EnumMap;
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class UsuarioService {
 
-    private final UsuarioRepository repository;
-    private final PasswordEncoder passwordEncoder;
+    private final UsuarioRepository repositorio;
+    private final PasswordEncoder codificadorClave;
 
-    public UsuarioService(UsuarioRepository repository, PasswordEncoder passwordEncoder) {
-        this.repository = repository;
-        this.passwordEncoder = passwordEncoder;
+    public UsuarioService(UsuarioRepository repositorio, PasswordEncoder codificadorClave) {
+        this.repositorio = repositorio;
+        this.codificadorClave = codificadorClave;
     }
 
     @Transactional
     public Usuario crear(String nombre, String email, String clave, Rol rol) {
         String correo = email.trim().toLowerCase();
-        if (repository.existsByEmail(correo)) {
-            throw new EmailYaRegistradoException();
+        if (repositorio.existsByEmail(correo)) {
+            throw new CorreoYaRegistradoException();
         }
         Usuario u = new Usuario();
         u.setNombre(nombre.trim());
         u.setEmail(correo);
-        u.setPasswordHash(passwordEncoder.encode(clave));
+        u.setHashClave(codificadorClave.encode(clave));
         u.setRol(rol);
         return guardar(u);
     }
 
     @Transactional(readOnly = true)
     public List<Usuario> listar() {
-        return repository.findAll();
+        return repositorio.findAll();
     }
 
     @Transactional(readOnly = true)
     public Usuario perfil(Long id) {
-        Usuario u = repository.findById(id).orElseThrow(CredencialesInvalidasException::new);
+        Usuario u = repositorio.findById(id).orElseThrow(CredencialesInvalidasException::new);
         if (!u.isActivo()) {
             throw new CredencialesInvalidasException();
         }
         return u;
+    }
+
+    @Transactional
+    public Usuario actualizarPerfil(Long id, PerfilSolicitud solicitud) {
+        Usuario u = perfil(id);
+        u.setNombre(solicitud.nombre().trim());
+        u.setTelefono(textoOpcional(solicitud.telefono()));
+        u.setDireccion(textoOpcional(solicitud.direccion()));
+        return repositorio.save(u);
+    }
+
+    private String textoOpcional(String valor) {
+        return (valor == null || valor.isBlank()) ? null : valor.trim();
     }
 
     @Transactional(readOnly = true)
@@ -65,31 +79,31 @@ public class UsuarioService {
     }
 
     @Transactional
-    public Usuario actualizar(Long id, UsuarioUpdateRequest req, UsuarioAutenticado yo) {
+    public Usuario actualizar(Long id, UsuarioEdicionSolicitud solicitud, UsuarioAutenticado yo) {
         verificarDuenoOAdmin(id, yo);
-        if (!yo.esAdmin() && (req.rol() != null || req.activo() != null)) {
+        if (!yo.esAdmin() && (solicitud.rol() != null || solicitud.activo() != null)) {
             throw new AccesoDenegadoException("Solo un administrador puede cambiar el rol o el estado de una cuenta");
         }
-        boolean quitaSuRol = req.rol() != null && req.rol() != Rol.ADMIN;
-        if (yo.esAdmin() && id.equals(yo.id()) && (quitaSuRol || Boolean.FALSE.equals(req.activo()))) {
+        boolean quitaSuRol = solicitud.rol() != null && solicitud.rol() != Rol.ADMIN;
+        if (yo.esAdmin() && id.equals(yo.id()) && (quitaSuRol || Boolean.FALSE.equals(solicitud.activo()))) {
             throw new ConflictoException("Un administrador no puede quitarse su propio rol ni desactivarse");
         }
 
         Usuario u = buscar(id);
-        String correo = req.email().trim().toLowerCase();
-        if (!correo.equals(u.getEmail()) && repository.existsByEmail(correo)) {
-            throw new EmailYaRegistradoException();
+        String correo = solicitud.email().trim().toLowerCase();
+        if (!correo.equals(u.getEmail()) && repositorio.existsByEmail(correo)) {
+            throw new CorreoYaRegistradoException();
         }
-        u.setNombre(req.nombre().trim());
+        u.setNombre(solicitud.nombre().trim());
         u.setEmail(correo);
-        if (req.clave() != null) {
-            u.setPasswordHash(passwordEncoder.encode(req.clave()));
+        if (solicitud.clave() != null) {
+            u.setHashClave(codificadorClave.encode(solicitud.clave()));
         }
-        if (req.rol() != null) {
-            u.setRol(req.rol());
+        if (solicitud.rol() != null) {
+            u.setRol(solicitud.rol());
         }
-        if (req.activo() != null) {
-            u.setActivo(req.activo());
+        if (solicitud.activo() != null) {
+            u.setActivo(solicitud.activo());
         }
         return guardar(u);
     }
@@ -101,11 +115,11 @@ public class UsuarioService {
         }
         Usuario u = buscar(id);
         u.setActivo(false);
-        repository.save(u);
+        repositorio.save(u);
     }
 
     private Usuario buscar(Long id) {
-        return repository.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+        return repositorio.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
     }
 
     private void verificarDuenoOAdmin(Long id, UsuarioAutenticado yo) {
@@ -116,19 +130,18 @@ public class UsuarioService {
 
     private Usuario guardar(Usuario u) {
         try {
-            return repository.saveAndFlush(u);
-        } catch (DataIntegrityViolationException e) {
-            throw new EmailYaRegistradoException();
+            return repositorio.saveAndFlush(u);
+        } catch (DataIntegrityViolationException excepcion) {
+            throw new CorreoYaRegistradoException();
         }
     }
 
     @Transactional(readOnly = true)
-    public Map <Rol, Long> resumen(){
+    public Map<Rol, Long> resumen() {
         Map<Rol, Long> conteo = new EnumMap<>(Rol.class);
         for (Rol rol : Rol.values()) {
-            conteo.put(rol,repository.countByActivoTrueRol(rol));
+            conteo.put(rol, repositorio.countByActivoTrueAndRol(rol));
         }
         return conteo;
     }
-
 }

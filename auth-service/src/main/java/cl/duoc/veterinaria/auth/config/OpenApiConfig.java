@@ -16,7 +16,7 @@ public class OpenApiConfig {
     public static final String ESQUEMA_JWT = "bearerAuth";
 
     @Bean
-    public OpenAPI openAPI(@Value("${app.openapi.server-url:}") String serverUrl) {
+    public OpenAPI documentacion(@Value("${app.openapi.url-servidor:}") String urlServidor) {
         OpenAPI api = new OpenAPI()
                 .info(new Info()
                         .title("Veterinaria San Marcos - auth-service")
@@ -34,8 +34,8 @@ public class OpenApiConfig {
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("bearer")
                                 .bearerFormat("JWT")));
-        if (!serverUrl.isBlank()) {
-            api.addServersItem(new Server().url(serverUrl).description("Servidor del equipo"));
+        if (!urlServidor.isBlank()) {
+            api.addServersItem(new Server().url(urlServidor).description("Servidor del equipo"));
         }
         return api;
     }

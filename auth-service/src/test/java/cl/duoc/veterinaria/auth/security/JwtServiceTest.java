@@ -32,19 +32,19 @@ class JwtServiceTest {
 
     @Test
     void generaYLeeUnTokenValido() {
-        Claims claims = jwt.leer(jwt.generarToken(ana()));
+        Claims datos = jwt.leer(jwt.generarToken(ana()));
 
-        assertEquals("7", claims.getSubject());
-        assertEquals("CLIENTE", claims.get("rol", String.class));
-        assertEquals(EMISOR, claims.getIssuer());
+        assertEquals("7", datos.getSubject());
+        assertEquals("CLIENTE", datos.get("rol", String.class));
+        assertEquals(EMISOR, datos.getIssuer());
     }
 
     @Test
     void rechazaUnTokenAlteradoParaHacerseAdmin() {
         String[] partes = jwt.generarToken(ana()).split("\\.");
-        String payloadFalso = Base64.getUrlEncoder().withoutPadding()
+        String contenidoFalso = Base64.getUrlEncoder().withoutPadding()
                 .encodeToString("{\"sub\":\"7\",\"rol\":\"ADMIN\"}".getBytes(StandardCharsets.UTF_8));
-        String alterado = partes[0] + "." + payloadFalso + "." + partes[2];
+        String alterado = partes[0] + "." + contenidoFalso + "." + partes[2];
 
         assertThrows(JwtException.class, () -> jwt.leer(alterado));
     }

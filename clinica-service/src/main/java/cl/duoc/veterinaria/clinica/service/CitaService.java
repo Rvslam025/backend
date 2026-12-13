@@ -1,7 +1,7 @@
 package cl.duoc.veterinaria.clinica.service;
 
-import cl.duoc.veterinaria.clinica.dto.CitaRequest;
-import cl.duoc.veterinaria.clinica.dto.ReprogramarRequest;
+import cl.duoc.veterinaria.clinica.dto.CitaSolicitud;
+import cl.duoc.veterinaria.clinica.dto.ReprogramarSolicitud;
 import cl.duoc.veterinaria.clinica.exception.AccesoDenegadoException;
 import cl.duoc.veterinaria.clinica.exception.ConflictoException;
 import cl.duoc.veterinaria.clinica.exception.DatosInvalidosException;
@@ -42,23 +42,23 @@ public class CitaService {
 
     
     @Transactional
-    public Cita crear(CitaRequest req, UsuarioAutenticado yo) {
-        String codigo = req.codigoServicio().trim().toUpperCase();
+    public Cita crear(CitaSolicitud solicitud, UsuarioAutenticado yo) {
+        String codigo = solicitud.codigoServicio().trim().toUpperCase();
         Servicio servicio = servicios.findById(codigo)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe un servicio con el código " + codigo));
-        validarFechaHora(servicio, req.fecha(), req.hora());
-        if (citas.existsByFechaAndHoraAndEstadoIn(req.fecha(), req.hora(), EstadoCita.ACTIVOS)) {
+        validarFechaHora(servicio, solicitud.fecha(), solicitud.hora());
+        if (citas.existsByFechaAndHoraAndEstadoIn(solicitud.fecha(), solicitud.hora(), EstadoCita.ACTIVOS)) {
             throw new ConflictoException(HORARIO_OCUPADO);
         }
 
         Cita cita = new Cita();
         cita.setClienteId(yo.id());
         cita.setClienteNombre(yo.nombre());
-        cita.setMascota(req.mascota().trim());
+        cita.setMascota(solicitud.mascota().trim());
         cita.setServicio(servicio);
-        cita.setFecha(req.fecha());
-        cita.setHora(req.hora());
-        cita.setPrecio(ReglasHorario.calcularPrecio(servicio, req.hora()));
+        cita.setFecha(solicitud.fecha());
+        cita.setHora(solicitud.hora());
+        cita.setPrecio(ReglasHorario.calcularPrecio(servicio, solicitud.hora()));
         cita.setEstado(PENDIENTE);
         return guardar(cita);
     }
@@ -76,7 +76,7 @@ public class CitaService {
         }
         try {
             return citas.findByEstadoOrderByFechaAscHoraAsc(EstadoCita.valueOf(estado.trim().toUpperCase()));
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException excepcion) {
             throw new DatosInvalidosException("Estado no válido: " + estado);
         }
     }
@@ -109,16 +109,16 @@ public class CitaService {
 
     
     @Transactional
-    public Cita reprogramar(Long id, ReprogramarRequest req) {
+    public Cita reprogramar(Long id, ReprogramarSolicitud solicitud) {
         Cita cita = buscar(id);
         exigirEstado(cita, "reprogramar", EstadoCita.ACTIVOS);
-        validarFechaHora(cita.getServicio(), req.fecha(), req.hora());
-        if (citas.existsByFechaAndHoraAndEstadoInAndIdNot(req.fecha(), req.hora(), EstadoCita.ACTIVOS, id)) {
+        validarFechaHora(cita.getServicio(), solicitud.fecha(), solicitud.hora());
+        if (citas.existsByFechaAndHoraAndEstadoInAndIdNot(solicitud.fecha(), solicitud.hora(), EstadoCita.ACTIVOS, id)) {
             throw new ConflictoException(HORARIO_OCUPADO);
         }
-        cita.setFecha(req.fecha());
-        cita.setHora(req.hora());
-        cita.setPrecio(ReglasHorario.calcularPrecio(cita.getServicio(), req.hora()));
+        cita.setFecha(solicitud.fecha());
+        cita.setHora(solicitud.hora());
+        cita.setPrecio(ReglasHorario.calcularPrecio(cita.getServicio(), solicitud.hora()));
         cita.setEstado(REPROGRAMADA);
         return guardar(cita);
     }
@@ -162,7 +162,7 @@ public class CitaService {
     private Cita guardar(Cita cita) {
         try {
             return citas.saveAndFlush(cita);
-        } catch (DataIntegrityViolationException e) {
+        } catch (DataIntegrityViolationException excepcion) {
             throw new ConflictoException(HORARIO_OCUPADO);
         }
     }

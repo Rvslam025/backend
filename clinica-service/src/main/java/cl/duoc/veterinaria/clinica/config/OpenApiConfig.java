@@ -16,14 +16,14 @@ public class OpenApiConfig {
     public static final String ESQUEMA_JWT = "bearerAuth";
 
     @Bean
-    public OpenAPI openAPI(@Value("${app.openapi.server-url:}") String serverUrl) {
+    public OpenAPI documentacion(@Value("${app.openapi.url-servidor:}") String urlServidor) {
         OpenAPI api = new OpenAPI()
                 .info(new Info()
                         .title("Veterinaria San Marcos - clinica-service")
                         .version("1.0.0")
                         .description("""
                                 Servicios y citas de la veterinaria.
-                                Para las rutas con candado primero hay que hacer login en auth-service (puerto 8081) \
+                                Para las rutas con candado primero hay que iniciar sesión en auth-service (puerto 8081) \
                                 y pegar el token en Authorize."""))
                 .addSecurityItem(new SecurityRequirement().addList(ESQUEMA_JWT))
                 .components(new Components().addSecuritySchemes(ESQUEMA_JWT,
@@ -31,8 +31,8 @@ public class OpenApiConfig {
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("bearer")
                                 .bearerFormat("JWT")));
-        if (!serverUrl.isBlank()) {
-            api.addServersItem(new Server().url(serverUrl).description("Servidor del equipo"));
+        if (!urlServidor.isBlank()) {
+            api.addServersItem(new Server().url(urlServidor).description("Servidor del equipo"));
         }
         return api;
     }

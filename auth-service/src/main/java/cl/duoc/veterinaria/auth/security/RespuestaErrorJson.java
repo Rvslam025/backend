@@ -10,11 +10,11 @@ final class RespuestaErrorJson {
     private RespuestaErrorJson() {
     }
 
-    static void escribir(HttpServletResponse res, int status, String error, String mensaje) throws IOException {
-        res.setStatus(status);
-        res.setContentType("application/json");
-        res.setCharacterEncoding("UTF-8");
-        res.getWriter().write("{\"timestamp\":\"" + LocalDateTime.now() + "\",\"status\":" + status
+    static void escribir(HttpServletResponse respuesta, int estado, String error, String mensaje) throws IOException {
+        respuesta.setStatus(estado);
+        respuesta.setContentType("application/json");
+        respuesta.setCharacterEncoding("UTF-8");
+        respuesta.getWriter().write("{\"fecha\":\"" + LocalDateTime.now() + "\",\"estado\":" + estado
                 + ",\"error\":\"" + error + "\",\"mensaje\":\"" + mensaje + "\"}");
     }
 }

@@ -15,29 +15,29 @@ import java.nio.charset.StandardCharsets;
 @Service
 public class JwtService {
 
-    private final SecretKey key;
+    private final SecretKey llave;
     private final String emisor;
     private final String destinatario;
 
-    public JwtService(@Value("${app.jwt.secret}") String secret,
-                      @Value("${app.jwt.issuer}") String emisor,
-                      @Value("${app.jwt.audience}") String destinatario) {
-        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    public JwtService(@Value("${app.jwt.secreto}") String secreto,
+                      @Value("${app.jwt.emisor}") String emisor,
+                      @Value("${app.jwt.destinatario}") String destinatario) {
+        this.llave = Keys.hmacShaKeyFor(secreto.getBytes(StandardCharsets.UTF_8));
         this.emisor = emisor;
         this.destinatario = destinatario;
     }
 
     
     public Claims leer(String token) {
-        Jws<Claims> jws = Jwts.parser()
-                .verifyWith(key)
+        Jws<Claims> firmado = Jwts.parser()
+                .verifyWith(llave)
                 .requireIssuer(emisor)
                 .requireAudience(destinatario)
                 .build()
                 .parseSignedClaims(token);
-        if (!Jwts.SIG.HS256.getId().equals(jws.getHeader().getAlgorithm())) {
+        if (!Jwts.SIG.HS256.getId().equals(firmado.getHeader().getAlgorithm())) {
             throw new UnsupportedJwtException("Algoritmo no permitido");
         }
-        return jws.getPayload();
+        return firmado.getPayload();
     }
 }

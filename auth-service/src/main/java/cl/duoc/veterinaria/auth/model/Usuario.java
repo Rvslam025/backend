@@ -25,7 +25,7 @@ public class Usuario {
     private String email;
 
     @Column(name = "password_hash", nullable = false, length = 100)
-    private String passwordHash;
+    private String hashClave;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -33,6 +33,12 @@ public class Usuario {
 
     @Column(nullable = false)
     private boolean activo = true;
+
+    @Column(length = 20)
+    private String telefono;
+
+    @Column(length = 150)
+    private String direccion;
 
     @Column(name = "creado_en", nullable = false, updatable = false)
     private LocalDateTime creadoEn;
