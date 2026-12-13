@@ -24,6 +24,16 @@ public class Cita {
     @Column(nullable = false, length = 60)
     private String mascota;
 
+    @ManyToOne
+    @JoinColumn(name = "mascota_id")
+    private Mascota paciente;
+
+    @Column(nullable = false)
+    private String motivo = "";
+
+    @Column(length = 20, unique = true)
+    private String comprobante;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "codigo_servicio", nullable = false)
     private Servicio servicio;
@@ -84,6 +94,30 @@ public class Cita {
 
     public void setMascota(String mascota) {
         this.mascota = mascota;
+    }
+
+    public Mascota getPaciente() {
+        return paciente;
+    }
+
+    public void setPaciente(Mascota paciente) {
+        this.paciente = paciente;
+    }
+
+    public String getMotivo() {
+        return motivo;
+    }
+
+    public void setMotivo(String motivo) {
+        this.motivo = motivo;
+    }
+
+    public String getComprobante() {
+        return comprobante;
+    }
+
+    public void setComprobante(String comprobante) {
+        this.comprobante = comprobante;
     }
 
     public Servicio getServicio() {
