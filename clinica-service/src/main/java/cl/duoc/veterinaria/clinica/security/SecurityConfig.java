@@ -33,6 +33,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/servicios", "/api/servicios/**").hasRole("ADMIN")
                         
                         .requestMatchers(HttpMethod.GET, "/api/citas").hasAnyRole("ADMIN", "RECEPCIONISTA")
+                        .requestMatchers(HttpMethod.PUT, "/api/citas/*").hasAnyRole("ADMIN", "RECEPCIONISTA")
                         .requestMatchers("/api/citas/*/confirmar", "/api/citas/*/rechazar", "/api/citas/*/reprogramar")
                         .hasAnyRole("ADMIN", "RECEPCIONISTA")
                         

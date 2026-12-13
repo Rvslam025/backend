@@ -30,6 +30,7 @@ public class Usuario {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Rol rol;
+    
 
     @Column(nullable = false)
     private boolean activo = true;

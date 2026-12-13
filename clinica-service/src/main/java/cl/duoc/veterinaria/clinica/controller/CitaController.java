@@ -70,4 +70,14 @@ public class CitaController {
     public CitaResponse cancelar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado yo) {
         return CitaResponse.from(citaService.cancelar(id, yo));
     }
+
+    @PutMapping("/{id}")
+    public CitaResponse actualizar(@PathVariable Long id, @Valid @RequestBody ReprogramarRequest req) {
+        return CitaResponse.from(citaService.reprogramar(id, req));
+    }
+
+    @DeleteMapping("/{id}")
+    public CitaResponse eliminar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado yo) {
+        return CitaResponse.from(citaService.cancelar(id, yo));
+    }
 }
